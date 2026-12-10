@@ -1,0 +1,46 @@
+networks:
+  prometheus:
+    name: prometheus
+    driver: bridge
+
+services:
+  dotnet:
+    build:
+      context: ./apps/dotnetapp
+      dockerfile: Dockerfile
+    image: dotnetapp
+    container_name: dotnetapp
+    ports:
+      - "8080:5000"
+    networks:
+      - prometheus
+  go:
+    build:
+      context: ./apps/goapp
+      dockerfile: Dockerfile
+    image: goapp
+    container_name: goapp
+    ports:
+      - "8081:5000"
+    networks:
+      - prometheus
+  nodejs:
+    build:
+      context: ./apps/nodejsapp
+      dockerfile: Dockerfile
+    image: nodejsapp
+    container_name: nodejsapp
+    ports:
+      - "8082:5000"
+    networks:
+      - prometheus
+  python:
+    build:
+      context: ./apps/pythonapp
+      dockerfile: Dockerfile
+    image: pythonapp
+    container_name: pythonapp
+    ports:
+      - "8083:5000"
+    networks:
+      - prometheus
