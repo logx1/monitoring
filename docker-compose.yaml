@@ -44,6 +44,20 @@ services:
       - "8083:5000"
     networks:
       - prometheus
+  
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    container_name: cadvisor
+    ports:
+      - "8084:8080"
+    volumes:
+      - /:/rootfs:ro
+      - ${XDG_RUNTIME_DIR}/docker.sock:/var/run/docker.sock:ro
+      - /sys:/sys:ro
+      - /sys/fs/cgroup:/sys/fs/cgroup:ro
+      - /goinfre/abdel-ou/docker:/var/lib/docker:ro
+    networks:
+      - prometheus
 
   prometheus:
     image: prom/prometheus:latest
