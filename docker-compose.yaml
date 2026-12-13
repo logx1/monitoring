@@ -7,7 +7,7 @@ services:
   dotnet:
     build:
       context: ./apps/dotnetapp
-      dockerfile: Dockerfile
+      dockerfile: dockerfile
     image: dotnetapp
     container_name: dotnetapp
     ports:
@@ -17,7 +17,7 @@ services:
   go:
     build:
       context: ./apps/goapp
-      dockerfile: Dockerfile
+      dockerfile: dockerfile
     image: goapp
     container_name: goapp
     ports:
@@ -27,7 +27,7 @@ services:
   nodejs:
     build:
       context: ./apps/nodejsapp
-      dockerfile: Dockerfile
+      dockerfile: dockerfile
     image: nodejsapp
     container_name: nodejsapp
     ports:
@@ -37,7 +37,7 @@ services:
   python:
     build:
       context: ./apps/pythonapp
-      dockerfile: Dockerfile
+      dockerfile: dockerfile
     image: pythonapp
     container_name: pythonapp
     ports:
@@ -64,9 +64,42 @@ services:
     container_name: prometheus
     ports:
       - "9090:9090"
-    command: --config.file=/etc/prometheus/prometheus.yaml
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yaml"
+      - "--storage.tsdb.path=/prometheus/data"
+      - "--storage.tsdb.min-block-duration=2m"
+      - "--storage.tsdb.max-block-duration=2m"
     volumes:
       - ./prometheus.yaml:/etc/prometheus/prometheus.yaml
+      - prometheus_data:/prometheus
+    networks:
+      - prometheus
+
+  thanos-sidecar:
+    image: quay.io/thanos/thanos:v0.42.5
+    container_name: thanos-sidecar
+    user: "65534:65534"
+    depends_on:
+      prometheus:
+        condition: service_started
+      garage:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: ${GARAGE_DEFAULT_ACCESS_KEY:-GK00000000000000000000000000000000}
+      AWS_SECRET_ACCESS_KEY: ${GARAGE_DEFAULT_SECRET_KEY:-0000000000000000000000000000000000000000000000000000000000000000}
+    ports:
+      - "10901:10901" # Store gRPC API
+      - "10902:10902" # Sidecar HTTP / metrics
+    command:
+      - "sidecar"
+      - "--tsdb.path=/prometheus/data"
+      - "--prometheus.url=http://prometheus:9090"
+      - "--grpc-address=0.0.0.0:10901"
+      - "--http-address=0.0.0.0:10902"
+      - "--objstore.config-file=/etc/thanos/bucket.yml"
+    volumes:
+      - prometheus_data:/prometheus
+      - ./thanos/bucket.yml:/etc/thanos/bucket.yml:ro
     networks:
       - prometheus
 
@@ -82,14 +115,33 @@ services:
     networks:
       - prometheus
   
-  minio:
-    image: minio/minio:latest
-    container_name: minio
-    ports:
-      - "9000:9000"
+  # add dxflrs/garage service and link it to prometheus
+  garage:
+    image: dxflrs/garage:v2.6.0
+    container_name: garage
+    command:
+      - /garage
+      - server
+      - --single-node
+      - --default-bucket
     environment:
-      - MINIO_ROOT_USER=minioadmin
-      - MINIO_ROOT_PASSWORD=minioadmin
-    command: server /data
+      GARAGE_DEFAULT_ACCESS_KEY: ${GARAGE_DEFAULT_ACCESS_KEY:-GK00000000000000000000000000000000}
+      GARAGE_DEFAULT_SECRET_KEY: ${GARAGE_DEFAULT_SECRET_KEY:-0000000000000000000000000000000000000000000000000000000000000000}
+      GARAGE_DEFAULT_BUCKET: thanos
+    ports:
+      - "8085:3900"
+      - "127.0.0.1:3903:3903"
+    volumes:
+      - garage_data:/var/lib/garage
+      - ./garage.toml:/etc/garage.toml:ro
+    healthcheck:
+      test: ["CMD", "/garage", "status"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
     networks:
       - prometheus
+
+volumes:
+  garage_data:
+  prometheus_data:

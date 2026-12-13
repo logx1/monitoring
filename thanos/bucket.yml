@@ -1,0 +1,8 @@
+type: S3
+config:
+  bucket: thanos
+  endpoint: garage:3900
+  region: garage
+  aws_sdk_auth: true
+  insecure: true
+  bucket_lookup_type: path
