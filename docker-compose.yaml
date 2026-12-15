@@ -141,6 +141,47 @@ services:
       retries: 12
     networks:
       - prometheus
+  
+  thanos-query:
+    image: quay.io/thanos/thanos:v0.42.5
+    container_name: thanos-query
+    user: "65534:65534"
+    depends_on:
+      thanos-sidecar:
+        condition: service_started
+      thanos-store:
+        condition: service_started
+    ports:
+      - "10903:10903" # Query gRPC API
+      - "10904:10904" # Query HTTP / metrics
+    command:
+      - "query"
+      - "--http-address=0.0.0.0:10904"
+      - "--grpc-address=0.0.0.0:10903"
+      - "--endpoint=thanos-sidecar:10901"
+      - "--endpoint=thanos-store:10905"
+    networks:
+      - prometheus
+
+  thanos-store:
+    image: quay.io/thanos/thanos:v0.42.5
+    container_name: thanos-store
+    depends_on:
+      garage:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: ${GARAGE_DEFAULT_ACCESS_KEY:-GK00000000000000000000000000000000}
+      AWS_SECRET_ACCESS_KEY: ${GARAGE_DEFAULT_SECRET_KEY:-0000000000000000000000000000000000000000000000000000000000000000}
+    command:
+      - "store"
+      - "--data-dir=/tmp/thanos-store"
+      - "--objstore.config-file=/etc/thanos/bucket.yml"
+      - "--grpc-address=0.0.0.0:10905"
+      - "--http-address=0.0.0.0:10906"
+    volumes:
+      - ./thanos/bucket.yml:/etc/thanos/bucket.yml:ro
+    networks:
+      - prometheus
 
 volumes:
   garage_data:
