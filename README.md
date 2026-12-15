@@ -11,11 +11,11 @@ flowchart LR
     Prometheus[Prometheus] -->|scrape /metrics every 5s| Apps
     Prometheus -->|scrape :8080| CAdvisor[cAdvisor]
     Prometheus -->|local TSDB blocks| TSDB[(prometheus_data volume)]
-    Sidecar[Thanos Sidecar] -->|reads TSDB and serves live data| TSDB
+    TSDB -->|read by| Sidecar[Thanos Sidecar]
     Sidecar -->|uploads completed blocks via S3 API| Garage[(Garage bucket: thanos<br/>garage_data volume)]
     Store[Thanos Store] -->|reads historical blocks| Garage
-    Query[Thanos Query] -->|live metrics| Sidecar
-    Query -->|historical metrics| Store
+    Sidecar -->|live StoreAPI data| Query[Thanos Query]
+    Store -->|historical StoreAPI data| Query
     Grafana[Grafana] -->|Prometheus-compatible queries| Prometheus
     Grafana -. optional historical datasource .-> Query
 ```
@@ -29,7 +29,7 @@ flowchart LR
 5. Thanos Store reads historical blocks from the `thanos` bucket in Garage. Thanos Query combines data from the Sidecar and Store into one Prometheus-compatible query endpoint.
 6. Grafana is the visualization UI. It is included in Compose, but this repository does not provision a Grafana data source or dashboards automatically; add a data source in Grafana before creating/importing dashboards.
 
-Prometheus scrape targets use Compose-network hostnames (`dotnetapp`, `goapp`, `nodejsapp`, `pythonapp`, and `cadvisor`) and their internal ports—not the host-published ports. Thanos reads and stores data independently of Grafana; Grafana does not automatically use Thanos Query.
+Prometheus scrape targets use Compose-network hostnames (`dotnetapp`, `goapp`, `nodejsapp`, `pythonapp`, and `cadvisor`) and their internal ports—not the host-published ports. **Thanos Query does not scrape Prometheus or Thanos Store.** It discovers and queries two StoreAPI endpoints configured in Compose: `thanos-sidecar:10901` for recent/live data from Prometheus's TSDB, and `thanos-store:10905` for historical blocks in Garage. The Sidecar is the bridge between Prometheus and Query. Grafana currently connects directly to Prometheus only if you configure that data source; it does not automatically use Thanos Query.
 
 ## Components and URLs
 
