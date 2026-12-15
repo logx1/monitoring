@@ -14,6 +14,14 @@ services:
       - "8080:5000"
     networks:
       - prometheus
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+        reservations:
+          cpus: "0.10"
+          memory: 64M
   go:
     build:
       context: ./apps/goapp
@@ -24,6 +32,14 @@ services:
       - "8081:5000"
     networks:
       - prometheus
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+        reservations:
+          cpus: "0.10"
+          memory: 64M
   nodejs:
     build:
       context: ./apps/nodejsapp
@@ -34,6 +50,14 @@ services:
       - "8082:5000"
     networks:
       - prometheus
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+        reservations:
+          cpus: "0.10"
+          memory: 64M
   python:
     build:
       context: ./apps/pythonapp
@@ -44,6 +68,14 @@ services:
       - "8083:5000"
     networks:
       - prometheus
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+        reservations:
+          cpus: "0.10"
+          memory: 64M
   
   cadvisor:
     image: gcr.io/cadvisor/cadvisor:v0.49.1
@@ -58,6 +90,14 @@ services:
       - /goinfre/abdel-ou/docker:/var/lib/docker:ro
     networks:
       - prometheus
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+        reservations:
+          cpus: "0.10"
+          memory: 64M
 
   prometheus:
     image: prom/prometheus:latest
@@ -74,6 +114,14 @@ services:
       - prometheus_data:/prometheus
     networks:
       - prometheus
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+        reservations:
+          cpus: "0.10"
+          memory: 64M
 
   thanos-sidecar:
     image: quay.io/thanos/thanos:v0.42.5
@@ -102,6 +150,14 @@ services:
       - ./thanos/bucket.yml:/etc/thanos/bucket.yml:ro
     networks:
       - prometheus
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+        reservations:
+          cpus: "0.10"
+          memory: 64M
 
 # add grafana service and link it to prometheus
   grafana:
@@ -114,6 +170,14 @@ services:
       - GF_SECURITY_ADMIN_PASSWORD=admin
     networks:
       - prometheus
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+        reservations:
+          cpus: "0.10"
+          memory: 64M
   
   # add dxflrs/garage service and link it to prometheus
   garage:
@@ -141,6 +205,14 @@ services:
       retries: 12
     networks:
       - prometheus
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+        reservations:
+          cpus: "0.10"
+          memory: 64M
   
   thanos-query:
     image: quay.io/thanos/thanos:v0.42.5
@@ -162,6 +234,14 @@ services:
       - "--endpoint=thanos-store:10905"
     networks:
       - prometheus
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+        reservations:
+          cpus: "0.10"
+          memory: 64M
 
   thanos-store:
     image: quay.io/thanos/thanos:v0.42.5
@@ -182,6 +262,14 @@ services:
       - ./thanos/bucket.yml:/etc/thanos/bucket.yml:ro
     networks:
       - prometheus
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+        reservations:
+          cpus: "0.10"
+          memory: 64M
 
 volumes:
   garage_data:
