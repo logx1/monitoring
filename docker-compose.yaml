@@ -17,10 +17,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "0.25"
           memory: 128M
         reservations:
-          cpus: "0.10"
           memory: 64M
   go:
     build:
@@ -35,10 +33,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "0.25"
           memory: 128M
         reservations:
-          cpus: "0.10"
           memory: 64M
   nodejs:
     build:
@@ -53,10 +49,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "0.25"
           memory: 128M
         reservations:
-          cpus: "0.10"
           memory: 64M
   python:
     build:
@@ -71,10 +65,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "0.25"
           memory: 128M
         reservations:
-          cpus: "0.10"
           memory: 64M
   
   cadvisor:
@@ -93,10 +85,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "0.25"
           memory: 128M
         reservations:
-          cpus: "0.10"
           memory: 64M
 
   prometheus:
@@ -117,10 +107,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "0.25"
           memory: 128M
         reservations:
-          cpus: "0.10"
           memory: 64M
 
   thanos-sidecar:
@@ -153,10 +141,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "0.25"
           memory: 128M
         reservations:
-          cpus: "0.10"
           memory: 64M
 
 # add grafana service and link it to prometheus
@@ -173,10 +159,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "0.25"
           memory: 128M
         reservations:
-          cpus: "0.10"
           memory: 64M
   
   # add dxflrs/garage service and link it to prometheus
@@ -208,10 +192,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "0.25"
           memory: 128M
         reservations:
-          cpus: "0.10"
           memory: 64M
   
   thanos-query:
@@ -237,10 +219,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "0.25"
           memory: 128M
         reservations:
-          cpus: "0.10"
           memory: 64M
 
   thanos-store:
@@ -265,10 +245,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "0.25"
           memory: 128M
         reservations:
-          cpus: "0.10"
           memory: 64M
 
 volumes:
