@@ -121,8 +121,8 @@ services:
       garage:
         condition: service_healthy
     environment:
-      AWS_ACCESS_KEY_ID: ${GARAGE_DEFAULT_ACCESS_KEY:-GK00000000000000000000000000000000}
-      AWS_SECRET_ACCESS_KEY: ${GARAGE_DEFAULT_SECRET_KEY:-0000000000000000000000000000000000000000000000000000000000000000}
+      AWS_ACCESS_KEY_ID: ${GARAGE_DEFAULT_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${GARAGE_DEFAULT_SECRET_KEY}
     ports:
       - "10901:10901" # Store gRPC API
       - "10902:10902" # Sidecar HTTP / metrics
@@ -159,9 +159,9 @@ services:
     deploy:
       resources:
         limits:
-          memory: 128M
+          memory: 512M
         reservations:
-          memory: 64M
+          memory: 128M
   
   # add dxflrs/garage service and link it to prometheus
   garage:
@@ -173,9 +173,9 @@ services:
       - --single-node
       - --default-bucket
     environment:
-      GARAGE_DEFAULT_ACCESS_KEY: ${GARAGE_DEFAULT_ACCESS_KEY:-GK00000000000000000000000000000000}
-      GARAGE_DEFAULT_SECRET_KEY: ${GARAGE_DEFAULT_SECRET_KEY:-0000000000000000000000000000000000000000000000000000000000000000}
-      GARAGE_DEFAULT_BUCKET: thanos
+      GARAGE_DEFAULT_ACCESS_KEY: ${GARAGE_DEFAULT_ACCESS_KEY}
+      GARAGE_DEFAULT_SECRET_KEY: ${GARAGE_DEFAULT_SECRET_KEY}
+      GARAGE_DEFAULT_BUCKET: ${GARAGE_DEFAULT_BUCKET}
     ports:
       - "8085:3900"
       - "127.0.0.1:3903:3903"
@@ -230,8 +230,8 @@ services:
       garage:
         condition: service_healthy
     environment:
-      AWS_ACCESS_KEY_ID: ${GARAGE_DEFAULT_ACCESS_KEY:-GK00000000000000000000000000000000}
-      AWS_SECRET_ACCESS_KEY: ${GARAGE_DEFAULT_SECRET_KEY:-0000000000000000000000000000000000000000000000000000000000000000}
+      AWS_ACCESS_KEY_ID: ${GARAGE_DEFAULT_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${GARAGE_DEFAULT_SECRET_KEY}
     command:
       - "store"
       - "--data-dir=/tmp/thanos-store"

@@ -55,7 +55,7 @@ Grafana's initial credentials are `admin` / `admin` (the Compose configuration m
 From the repository root, build and start the services:
 
 ```sh
-docker compose up --build
+docker compose --env-file .env.example up --build
 ```
 
 To stop the stack:
@@ -86,7 +86,7 @@ The `prometheus_data` volume contains Prometheus's local time series database. T
 - [prometheus.yaml](prometheus.yaml) defines scrape timing, external labels and scrape targets.
 - [thanos/bucket.yml](thanos/bucket.yml) configures Thanos to use Garage's S3 API and the `thanos` bucket.
 - [garage.toml](garage.toml) configures Garage's local data paths, S3 API and admin API.
-- `GARAGE_DEFAULT_ACCESS_KEY` and `GARAGE_DEFAULT_SECRET_KEY` can be provided in the environment. Compose has development fallbacks; replace them for any non-local use and keep real credentials out of source control.
+- Compose loads `.env` by default. To load the checked-in example values instead, start it with `docker compose --env-file .env.example up --build`. Edit `.env.example` for local demo settings, or copy it to `.env` and use the normal Compose command. Keep real credentials out of source control. The bucket name must also match `bucket` in [thanos/bucket.yml](thanos/bucket.yml).
 
 ## Host-specific note
 
